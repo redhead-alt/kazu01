@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>かずの れんしゅう</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: しずかで あたたかい。こどもを せかさない、おとなにも つかいやすい
+   IDEA: つくえの うえの おはじきと 10の わく（ほんものの きょうぐの ように）
+   PICTURE: おおきな わくと おはじきが いつも がめんの まんなか
+   COLOUR and TYPE: かみいろの じ、さんごいろの おはじき、あおみどりの おはじき。Zen Maru Gothic
+   LAYOUT: うえに みじかい しじ、まんなかに さぎょう、したに おおきな こたえ ボタン */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4efe4,#1f1d1a);--paper:light-dark(#fffdf8,#2b2824);--ink:light-dark(#2b2723,#f1ece2);
+ --sub:light-dark(#6f675c,#b9b0a2);--line:light-dark(#d8ccb6,#4b453c);--coral:#e2674a;--coral-d:#b5482f;
+ --teal:#2f8c9b;--teal-d:#1f6672;--hint:#f2c230;--soft:light-dark(#fbeee0,#3a332b);--ok:light-dark(#e6f2e4,#27352a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:500 20px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;overflow-x:clip}
+body{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--teal);outline-offset:3px}
+header{display:flex;align-items:center;gap:12px;padding:12px max(4vw,16px);background:var(--paper);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:24px;font-weight:900;flex:1;letter-spacing:.04em}
+.hb{min-height:48px;padding:6px 18px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-size:17px;font-weight:700}
+main{max-width:1040px;margin:0 auto;padding:20px max(4vw,16px) 48px}
+h2{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:900}
+.lead{color:var(--sub);margin:0 0 18px;font-size:18px}
+/* ホーム */
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;padding:18px;border-radius:22px;background:var(--paper);border:3px solid var(--line);min-height:170px;position:relative}
+.card .st{font-size:15px;font-weight:700;color:var(--sub)}
+.card .tt{font-size:26px;font-weight:900;line-height:1.25}
+.card .ic{margin-top:auto}
+.card.rec{border-color:var(--coral);box-shadow:0 0 0 4px color-mix(in srgb,var(--coral) 25%,transparent)}
+.card.rec::after{content:"おすすめ";position:absolute;top:14px;right:14px;background:var(--coral);color:#fff;font-size:14px;font-weight:700;padding:2px 10px;border-radius:99px}
+.card.par{background:var(--soft)}
+/* れんしゅう */
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.prog{display:flex;gap:6px;flex:1}
+.prog i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);background:transparent}
+.prog i.d{background:var(--teal);border-color:var(--teal)}
+.prog i.c{border-color:var(--teal);border-width:4px}
+.q{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:10px 0 16px}
+.q .say{font-size:30px;font-weight:900;line-height:1.3}
+.q .big{font-size:64px;font-weight:900;line-height:1;color:var(--coral-d)}
+.ear{width:56px;height:56px;border-radius:50%;border:2px solid var(--line);background:var(--paper);display:grid;place-items:center;flex:none}
+.stage{display:flex;flex-direction:column;align-items:center;gap:22px}
+.tray{position:relative;width:100%;max-width:760px;min-height:220px;border-radius:24px;background:var(--paper);border:3px dashed var(--line);display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:84px;padding:12px;place-items:center}
+.tray.box{border-style:solid;border-color:var(--teal);background:color-mix(in srgb,var(--teal) 8%,var(--paper))}
+.lab{font-size:17px;color:var(--sub);font-weight:700;align-self:flex-start;margin:0 0 -14px 4px}
+.ct{width:66px;height:66px;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 35% 30%,#f6a389,var(--coral) 58%,var(--coral-d));box-shadow:inset 0 -4px 0 rgba(0,0,0,.14),0 3px 0 rgba(0,0,0,.12);display:grid;place-items:center;color:#fff;font-size:26px;font-weight:900;transition:transform .2s}
+.ct.t{background:radial-gradient(circle at 35% 30%,#8fd0d9,var(--teal) 58%,var(--teal-d))}
+.ct:active{transform:scale(.94)}
+.hint{box-shadow:0 0 0 6px var(--hint)!important}
+.row{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;width:100%;max-width:820px}
+.row .sl{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center}
+.row .sl .ct{width:88%;height:88%;font-size:clamp(16px,2.6vw,26px)}
+.frame{display:grid;grid-template-columns:repeat(5,var(--c,clamp(56px,10vw,92px)));border:4px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--paper)}
+.frame .cl{width:var(--c,clamp(56px,10vw,92px));aspect-ratio:1;border:2px solid var(--line);display:grid;place-items:center;padding:0;background:transparent}
+.frame .cl .ct{width:76%;height:76%;font-size:clamp(14px,2.4vw,24px)}
+.frame.five{}
+.frame .r1{background:color-mix(in srgb,var(--coral) 6%,transparent)}
+.frame.sm{--c:clamp(26px,4.6vw,40px);border-width:3px}
+.frame.sm .cl{border-width:1px}
+.frame.sel{outline:5px solid var(--coral);outline-offset:4px}
+.tf{display:flex;flex-direction:column;align-items:center;gap:6px}
+.grp{position:relative;border:0;background:none;padding:6px;border-radius:14px}
+.grp.on{box-shadow:0 0 0 6px var(--coral)}
+.grp .g5{position:absolute;left:-44px;top:50%;transform:translateY(-50%);font-size:32px;font-weight:900;color:var(--coral-d)}
+#onb{padding:0 6px}
+.frame .cl.tg{background:color-mix(in srgb,var(--hint) 30%,transparent)}
+.cover{position:relative}
+.cover .cv{position:absolute;inset:0;background:var(--paper);border:4px solid var(--ink);border-radius:10px;display:grid;place-items:center;font-size:40px;font-weight:900;color:var(--sub);transition:opacity .4s}
+.choices{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.nb{min-width:96px;height:96px;padding:0 18px;border-radius:22px;background:var(--paper);border:3px solid var(--line);font-size:52px;font-weight:900;box-shadow:0 4px 0 var(--line)}
+.nb:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.nb.fr{height:auto;padding:12px;font-size:0}
+.pad{display:grid;grid-template-columns:repeat(5,minmax(0,92px));gap:12px;justify-content:center}
+.pad .nb{min-width:0;height:84px;font-size:44px}
+.go{min-height:72px;padding:0 40px;border-radius:22px;border:0;background:var(--teal);color:#fff;font-size:28px;font-weight:900;box-shadow:0 4px 0 var(--teal-d)}
+.go.sec{background:var(--paper);color:var(--ink);border:3px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.go:disabled{opacity:.4}
+.btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.fb{min-height:64px;text-align:center;font-size:30px;font-weight:900;display:flex;flex-direction:column;align-items:center;gap:12px}
+.fb.ok{color:var(--teal-d)}
+:root[data-theme=dark] .fb.ok{color:#8fd0d9}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .fb.ok{color:#8fd0d9}}
+.fb.again{color:var(--sub);font-size:26px}
+.eq{font-size:clamp(56px,10vw,88px);font-weight:900;letter-spacing:.06em;line-height:1}
+.eq .bx{display:inline-block;width:1.1em;border:5px solid var(--ink);border-radius:14px;text-align:center;line-height:1.05;vertical-align:middle}
+.sen{font-size:34px;font-weight:900;text-align:center;line-height:1.3}
+.sen b{color:var(--coral-d)}.sen u{color:var(--teal-d);text-decoration:none}
+.quit{margin-left:auto}
+/* すごろく */
+.board{display:flex;gap:6px;overflow-x:auto;padding:16px 6px 22px;width:100%;scroll-snap-type:x proximity}
+.sq{flex:none;width:clamp(56px,7.4vw,78px);height:110px;border-radius:14px;border:3px solid var(--line);background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 0;font-size:30px;font-weight:900;scroll-snap-align:center}
+.sq.st{background:var(--soft);font-size:15px}
+.sq.gl{border-color:var(--coral);font-size:30px}
+.sq .pc{display:flex;gap:2px;height:30px}
+.pc i{width:26px;height:26px;border-radius:50%;display:block;border:2px solid rgba(0,0,0,.25)}
+.pc i.a{background:var(--coral)}.pc i.b{background:var(--teal)}
+.die{width:110px;height:110px;border-radius:22px;background:var(--paper);border:4px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:14px}
+.die i{width:22px;height:22px;border-radius:50%;background:var(--ink);place-self:center}
+.turn{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:900}
+/* おうちの かた */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{min-height:48px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:var(--paper);font-weight:700;font-size:17px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px;-webkit-user-select:text;user-select:text}
+.panel h3{margin:0 0 8px;font-size:21px}
+.small{font-size:16px;color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.set{display:grid;gap:14px}
+.set label{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:18px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:48px;min-width:64px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:17px}
+.seg button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.chk{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;text-align:center;font-size:16px}
+.chk div{border:1px solid var(--line);border-radius:8px;padding:4px 0}
+.chk .y{background:var(--ok)}
+textarea{width:100%;min-height:160px;font:14px/1.5 monospace;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px}
+@media (max-width:600px){h2{font-size:26px}.nb{min-width:76px;height:80px;font-size:42px}.tray{grid-auto-rows:70px}.ct{width:56px;height:56px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>かずの れんしゅう</h1>
+  <button class="hb" data-act="home">ホーム</button>
+  <button class="hb" data-act="parent">おうちの かた</button>
+</header>
+<main id="main"></main>
+<script>
+{
+const $ = s => document.querySelector(s);
+const main = $('#main');
+const NW = ['ゼロ','いち','に','さん','よん','ご','ろく','なな','はち','きゅう','じゅう','じゅういち','じゅうに','じゅうさん','じゅうよん','じゅうご','じゅうろく','じゅうなな','じゅうはち','じゅうきゅう','にじゅう'];
+const KO = ['','いっこ','にこ','さんこ','よんこ','ごこ','ろっこ','ななこ','はっこ','きゅうこ','じゅっこ'];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------------- せってい ---------------- */
+const DEF = { speak: true, rate: 0.8, hint: 4, max: 10, hide: false, sugo: 10, two: true, start: '', voice: '' };
+let ST = { ...DEF };
+try { ST = { ...DEF, ...JSON.parse(localStorage.getItem('kazu-settings') || '{}') }; } catch (e) {}
+const saveST = () => { try { localStorage.setItem('kazu-settings', JSON.stringify(ST)); } catch (e) {} };
+
+/* ---------------- よみあげ・おと ---------------- */
+let jaVoice = null, ttsCap = null, jaVoices = [];
+const vScore = v => (/natural/i.test(v.name) ? 50 : 0) + (/online/i.test(v.name) ? 10 : 0) + (/premium|プレミアム/i.test(v.name) ? 40 : 0) + (/enhanced|拡張|高品質/i.test(v.name) ? 30 : 0) + (/siri/i.test(v.name) ? 20 : 0) +
+  (/google/i.test(v.name) ? 15 : 0) + (/o-?ren|kyoko|otoya|hattori|nanami|keita|aoi|daichi/i.test(v.name) ? 5 : 0) + (v.localService ? 1 : 0);
+const pickVoice = () => {
+  try {
+    jaVoices = speechSynthesis.getVoices().filter(v => /^ja/i.test(v.lang)).sort((a, b) => vScore(b) - vScore(a));
+    jaVoice = jaVoices.find(v => v.name === ST.voice) || jaVoices[0] || null;
+  } catch (e) {}
+};
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+// よみあげ用：ことばの あいだの すきま（くうはく）は よみの とぎれに なるので とる
+const speakText = t => String(t).replace(/<[^>]+>/g, '').replace(/[ 　]+/g, '');
+let sayTimer = null;
+function say(text) {
+  if (!ST.speak || !text) return;
+  const t = speakText(text);
+  try {
+    if ('speechSynthesis' in window) {
+      const go = () => {
+        if (!jaVoice) pickVoice();
+        const u = new SpeechSynthesisUtterance(t);
+        u.lang = 'ja-JP'; u.rate = ST.rate; u.pitch = 1.05; u.volume = 1; if (jaVoice) u.voice = jaVoice;
+        speechSynthesis.speak(u);
+      };
+      clearTimeout(sayTimer);
+      if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); sayTimer = setTimeout(go, 80); } else go();
+      return;
+    }
+    if (ttsCap) ttsCap.speak(t, { language: 'ja', rate: ST.rate }).catch(() => {});
+  } catch (e) {}
+}
+let ac = null;
+function chime() {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime;
+    [[784, 0], [1047, 0.14]].forEach(([f, d]) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(0.09, t + d + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.7);
+      o.connect(g).connect(ac.destination); o.start(t + d); o.stop(t + d + 0.75);
+    });
+  } catch (e) {}
+}
+
+/* ---------------- きろく（ほぞん） ---------------- */
+let DB = null, UID = null, DL = null, storeMode = 'local';
+(async () => {
+  try {
+    const c = window.claude; if (!c || !c.use) return;
+    const [db, user, dl, tts] = await Promise.all([c.use('db'), c.use('user'), c.use('downloads'), c.use('tts')]);
+    DL = dl; ttsCap = tts;
+    if (db && user) { const id = await user.id(); if (id) { DB = db; UID = id; storeMode = 'db'; } }
+  } catch (e) {}
+  if (view === 'parent') renderParent();
+})();
+const localRecs = () => { try { return JSON.parse(localStorage.getItem('kazu-recs') || '[]'); } catch (e) { return []; } };
+const saveLocal = r => { try { const a = localRecs(); a.push(r); localStorage.setItem('kazu-recs', JSON.stringify(a.slice(-500))); } catch (e) {} };
+async function saveRec(r) {
+  saveLocal(r);
+  if (DB) { try { await DB.collection('data/users/' + UID).doc('s' + r.t).set(r); } catch (e) { r.localOnly = true; } }
+  if (r.menu === 'check') { ST.start = r.suggest; saveST(); }
+}
+async function loadRecs() {
+  const map = new Map();
+  localRecs().forEach(r => map.set(r.t, r));
+  if (DB) {
+    try {
+      const snap = await Promise.race([DB.collection('data/users/' + UID).orderBy('t', 'desc').limit(1000).get(), new Promise((_, j) => setTimeout(() => j('timeout'), 10000))]);
+      snap.docs.forEach(d => { const v = d.data(); if (v && typeof v.t === 'number') map.set(v.t, v); });
+    } catch (e) {}
+  }
+  return [...map.values()].sort((a, b) => b.t - a.t);
+}
+
+/* ---------------- がめんの ぶひん ---------------- */
+const dot = (cls = '', label = '') => `<span class="ct ${cls}">${label}</span>`;
+function frameHTML(n, { cells = 10, split = true, cls = '', fill = null } = {}) {
+  let h = `<div class="frame ${cls}">`;
+  for (let i = 0; i < cells; i++) {
+    const on = fill ? fill[i] : i < n;
+    const col = on ? (on === 't' || (split && cells === 10 && i >= 5 && !fill) ? 't' : '') : null;
+    h += `<span class="cl ${i < 5 ? 'r1' : ''}">${on ? dot(col) : ''}</span>`;
+  }
+  return h + '</div>';
+}
+const ear = `<button class="ear" data-act="again" aria-label="もういちど きく"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>`;
+function choicesFor(n, lo, hi, k = 3) {
+  const s = new Set([n]);
+  const near = shuffle([n - 1, n + 1, n - 2, n + 2, n + 3, n - 3]).filter(v => v >= lo && v <= hi);
+  for (const v of near) { if (s.size >= k) break; s.add(v); }
+  return shuffle([...s]);
+}
+const choiceBtns = arr => `<div class="choices">${arr.map(v => `<button class="nb" data-act="pick" data-v="${v}">${v}</button>`).join('')}</div>`;
+
+/* ---------------- メニュー ---------------- */
+const MENUS = [
+  { id: 'check', st: 'はじめに', tt: '◯こ ちょうだい', sub: 'おうちの かたと いっしょに たしかめ', par: true },
+  { id: 'count', st: 'だんかい 1', tt: 'かぞえよう', sub: 'ひとつずつ タッチして かぞえる' },
+  { id: 'give', st: 'だんかい 2', tt: '◯こ いれてね', sub: 'いわれた かずだけ はこに いれる' },
+  { id: 'five', st: 'だんかい 3', tt: '5の わく', sub: '5の まとまりを みて おぼえる' },
+  { id: 'ten', st: 'だんかい 4', tt: '10の わく', sub: '6〜10を「5と いくつ」で みる' },
+  { id: 'match', st: 'だんかい 5', tt: 'かずと すうじ', sub: 'わくの えと すうじを あわせる' },
+  { id: 'on', st: 'だんかい 6', tt: '5から かぞえよう', sub: '5…6、7と かぞえたす' },
+  { id: 'add', st: 'だんかい 7', tt: 'たしざん', sub: 'こたえが 6〜10の たしざん' },
+  { id: 'sugo', st: 'いっしょに', tt: 'すごろく', sub: 'すすむ たびに かずを いう' },
+];
+const NAME = Object.fromEntries(MENUS.map(m => [m.id, m.tt]));
+NAME['add-f'] = 'たしざん（わく あり）'; NAME['add-p'] = 'たしざん（すうじだけ）';
+const icon = id => {
+  const f = (n, c = 10, s = true) => frameHTML(n, { cells: c, cls: 'sm', split: s });
+  return { check: f(3, 5), count: f(4, 5), give: f(2, 5), five: f(5, 5), ten: f(7), match: f(8), on: f(9), add: f(10), sugo: '<div class="frame sm" style="grid-template-columns:repeat(5,var(--c))">' + [1, 2, 3, 4, 5].map(v => `<span class="cl" style="font-size:16px;font-weight:900">${v}</span>`).join('') + '</div>' }[id];
+};
+
+let view = 'home', S = null;
+const acts = {};
+main.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t || t.disabled) return;
+  const f = acts[t.dataset.act]; if (f) f(t, e);
+});
+document.querySelector('header').addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  if (t.dataset.act === 'home') goHome(); else renderParent();
+});
+
+function stopSession() { if (S) { clearTimeout(S.ht); clearTimeout(S.hide); } }
+function goHome() {
+  if (S && S.answered > 0 && !S.saved) finishSession(true);
+  stopSession(); S = null; view = 'home';
+  try { speechSynthesis.cancel(); } catch (e) {}
+  main.innerHTML = `<h2>なにを れんしゅう する？</h2>
+  <p class="lead">1かい 10もん。じかんは きにしなくて だいじょうぶ。</p>
+  <div class="menu">${MENUS.map(m => `<button class="card ${m.par ? 'par' : ''} ${ST.start === m.id ? 'rec' : ''}" data-act="open" data-id="${m.id}">
+    <span class="st">${m.st}</span><span class="tt">${m.tt}</span><span class="small">${m.sub}</span><span class="ic">${icon(m.id)}</span></button>`).join('')}</div>`;
+}
+acts.open = t => {
+  const id = t.dataset.id;
+  if (id === 'check') return startCheck();
+  if (id === 'sugo') return startSugo();
+  if (id === 'add') return addStart();
+  startSession(id);
+};
+acts.home = () => goHome();
+
+/* ---------------- れんしゅうの ながれ ---------------- */
+function startSession(id, mode) {
+  stopSession();
+  view = 'session';
+  S = { id, mode, i: 0, total: 10, ok: 0, okHint: 0, answered: 0, saved: false, t: Date.now() };
+  S.qs = GEN[id](S.total, mode);
+  nextQ();
+}
+function nextQ() {
+  stopSession();
+  if (S.i >= S.total) return finishSession();
+  S.q = S.qs[S.i]; S.first = true; S.hinted = false; S.done = false; S.miss = 0;
+  main.innerHTML = `<div class="top"><div class="prog">${Array.from({ length: S.total }, (_, k) => `<i class="${k < S.i ? 'd' : k === S.i ? 'c' : ''}"></i>`).join('')}</div>
+    <button class="hb quit" data-act="home">おわる</button></div>
+    <div class="q" id="q"></div><div class="stage" id="stage"></div><div class="fb" id="fb"></div>`;
+  R[S.id](S.q);
+  arm();
+}
+function setQ(html, speech) { $('#q').innerHTML = ear + html; S.speech = speech; say(speech); }
+acts.again = () => say(S && S.speech);
+function arm() { clearTimeout(S.ht); if (ST.hint > 0 && !S.done) S.ht = setTimeout(() => { if (S && !S.done) { S.hinted = true; HINT[S.id] && HINT[S.id](S.q); } }, ST.hint * 1000); }
+function good(text, speech) {
+  if (S.done) return; S.done = true; clearTimeout(S.ht);
+  S.answered++;
+  if (S.first && !S.hinted) S.ok++; else S.okHint++;
+  chime();
+  const fb = $('#fb'); fb.className = 'fb ok';
+  fb.innerHTML = `<div>${text}</div><button class="go" data-act="next">つぎへ</button>`;
+  say(speech || text.replace(/<[^>]+>/g, ''));
+  fb.querySelector('button').focus({ preventScroll: true });
+}
+function again(text, speech) {
+  S.first = false; S.miss++;
+  const fb = $('#fb'); fb.className = 'fb again'; fb.textContent = text || 'もういちど やってみよう';
+  say(speech || fb.textContent);
+  if (S.miss >= 2 && HINT[S.id]) { S.hinted = true; HINT[S.id](S.q); } else arm();
+}
+acts.next = () => { S.i++; nextQ(); };
+function finishSession(partial) {
+  if (!S || S.saved) return; S.saved = true; stopSession();
+  const rec = { t: Date.now(), menu: S.mode ? S.id + '-' + S.mode : S.id, n: S.answered, ok: S.ok, okHint: S.okHint, max: S.id === 'count' || S.id === 'give' ? ST.max : null };
+  if (S.id === 'sugo') rec.len = S.N;
+  if (S.answered > 0) saveRec(rec);
+  if (partial) return;
+  main.innerHTML = `<div class="stage" style="margin-top:30px">
+    <h2>おわり！</h2>
+    <div class="sen">${S.total}もん ぜんぶ やったね</div>
+    <div class="prog" style="justify-content:center;flex:none">${Array.from({ length: S.total }, () => '<i class="d"></i>').join('')}</div>
+    <p class="lead">ひとりで できた もんだい：${S.ok}もん　／　ヒントで できた もんだい：${S.okHint}もん</p>
+    <div class="btns"><button class="go" data-act="redo">もういちど</button><button class="go sec" data-act="home">ホームへ</button></div></div>`;
+  say(`おわり。${S.total}もん、よく がんばったね`);
+}
+acts.redo = () => startSession(S.id, S.mode);
+
+/* ---------------- もんだいの つくりかた ---------------- */
+// さいごは かんたんな もんだいで おわる
+function seq(total, pick, easy) {
+  const a = []; let prev = null;
+  for (let i = 0; i < total - 1; i++) { let v, g = 0; do { v = pick(i); g++; } while (JSON.stringify(v) === JSON.stringify(prev) && g < 20); a.push(v); prev = v; }
+  a.push(easy()); return a;
+}
+const GEN = {
+  count: t => seq(t, () => rnd(2, ST.max), () => rnd(2, 3)),
+  give: t => seq(t, () => rnd(1, ST.max), () => rnd(1, 3)),
+  five: t => seq(t, i => ({ n: rnd(1, 5), mode: i % 2 ? 'make' : 'read' }), () => ({ n: 5, mode: 'read' })),
+  ten: t => seq(t, i => ({ n: rnd(6, 10), mode: i % 3 === 2 ? 'make' : 'read' }), () => ({ n: 5, mode: 'read' })),
+  match: t => seq(t, i => ({ n: rnd(1, 10), mode: i % 2 ? 'num' : 'pic' }), () => ({ n: 5, mode: 'pic' })),
+  on: t => seq(t, () => rnd(1, 5), () => 1),
+  add: (t, mode) => seq(t, i => { if (i < 4 || Math.random() < .4) { const b = rnd(1, 5); return { a: 5, b }; } const s = rnd(6, 10), a = rnd(1, s - 1); return { a, b: s - a }; }, () => ({ a: 5, b: 1 })),
+};
+
+/* ---------------- だんかい 1 かぞえよう ---------------- */
+const R = {}, HINT = {};
+function trayHTML(n, cls = '', act = 'tap') {
+  const slots = shuffle(Array.from({ length: 18 }, (_, i) => i)).slice(0, n).sort((a, b) => a - b);
+  return slots.map((s, k) => `<button class="ct ${cls}" data-act="${act}" data-k="${k}" style="grid-column:${s % 6 + 1};grid-row:${Math.floor(s / 6) + 1};transform:translate(${rnd(-10, 10)}px,${rnd(-8, 8)}px)"></button>`).join('');
+}
+R.count = n => {
+  S.c = 0;
+  setQ(`<span class="say">ひとつずつ タッチして かぞえよう</span>`, 'ひとつずつ タッチして かぞえよう');
+  $('#stage').innerHTML = `<div class="tray" id="tray">${trayHTML(n)}</div>
+    <div class="row" id="row">${Array.from({ length: 10 }, () => '<span class="sl"></span>').join('')}</div><div id="ask"></div>`;
+};
+acts.tap = t => {
+  if (S.id === 'count') {
+    S.c++; t.remove();
+    const sl = $('#row').children[S.c - 1]; sl.innerHTML = dot('', S.c);
+    say(NW[S.c]);
+    if (S.c === S.q) {
+      clearTimeout(S.ht);
+      const s0 = S;
+      setTimeout(() => {
+        if (S !== s0 || S.done || !$('#ask')) return;
+        $('#ask').innerHTML = `<div class="stage"><div class="say" style="font-size:30px;font-weight:900">ぜんぶで いくつ？</div>${choiceBtns(choicesFor(S.q, 1, 10))}</div>`;
+        say('ぜんぶで いくつ？'); arm();
+      }, 700);
+    } else arm();
+  }
+};
+HINT.count = n => {
+  document.querySelectorAll('.hint').forEach(e => e.classList.remove('hint'));
+  if (S.c < n) { const c = $('#tray .ct'); if (c) c.classList.add('hint'); }
+  else { const b = document.querySelector(`[data-act=pick][data-v="${n}"]`); if (b) b.classList.add('hint'); else say(`さいごに いった かずが ぜんぶの かずだよ`); }
+};
+acts.pick = t => {
+  const v = +t.dataset.v; if (S.done) return;
+  const ans = PICKANS[S.id](S.q);
+  if (v === ans) PICKOK[S.id](S.q, v); else again();
+};
+const PICKANS = {
+  count: n => n, five: q => q.n, ten: q => q.n, match: q => q.n, on: k => 5 + k, add: q => q.a + q.b,
+};
+const PICKOK = {
+  count: n => good(`ぜんぶで <b>${n}</b>こ`, `ぜんぶで ${KO[n]}`),
+  five: q => good(`<b>${q.n}</b>`, `${NW[q.n]}。よく みて わかったね`),
+  ten: q => good(q.n === 5 ? `<span class="sen"><b>5</b></span>` : `<span class="sen"><b>5</b>と <u>${q.n - 5}</u>で ${q.n}</span>`, q.n === 5 ? 'ご' : `ごと ${NW[q.n - 5]}で ${NW[q.n]}`),
+  match: q => good(`<b>${q.n}</b>`, `${NW[q.n]}。あってるね`),
+  on: k => good(`<span class="sen"><b>5</b>と <u>${k}</u>で ${5 + k}</span>`, `ごと ${NW[k]}で ${NW[5 + k]}`),
+  add: q => good(`<span class="sen">${q.a} ＋ ${q.b} ＝ ${q.a + q.b}</span>`, `${NW[q.a]}たす${NW[q.b]}、${NW[q.a + q.b]}`),
+};
+
+/* ---------------- だんかい 2 ◯こ いれてね ---------------- */
+R.give = n => {
+  setQ(`<span class="big">${n}</span><span class="say">こ いれてね</span>`, `${KO[n]} いれてね`);
+  $('#stage').innerHTML = `<div class="lab">おはじき</div><div class="tray" id="tray">${trayHTML(10, '', 'gin')}</div>
+    <div class="lab">はこ</div><div class="tray box" id="box" style="min-height:120px;grid-auto-rows:84px"></div>
+    <button class="go" data-act="gdone">できた</button>`;
+};
+const boxN = () => $('#box').children.length;
+acts.gin = t => {
+  if (S.done) return;
+  t.remove(); const b = document.createElement('button'); b.className = 'ct'; b.dataset.act = 'gout'; $('#box').appendChild(b);
+  say(NW[boxN()]); arm();
+};
+acts.gout = t => {
+  if (S.done) return;
+  t.remove(); const b = document.createElement('button'); b.className = 'ct'; b.dataset.act = 'gin'; $('#tray').appendChild(b);
+  say(boxN() ? `${KO[boxN()]}に なったよ` : 'からっぽ'); arm();
+};
+acts.gdone = () => {
+  if (S.done) return; const k = boxN(), n = S.q;
+  if (k === n) good(`<b>${n}</b>こ ちょうど！`, `${KO[n]}、ちょうど。よく できたね`);
+  else again(k > n ? `いま ${k}こ。${n}こに しよう` : `いま ${k}こ。${n}こに しよう`);
+};
+HINT.give = n => {
+  const k = boxN(); const fb = $('#fb'); fb.className = 'fb again';
+  fb.textContent = k < n ? `あと ${n - k}こ` : k > n ? `${k - n}こ もどそう` : 'できたを おしてね';
+  say(fb.textContent);
+};
+
+/* ---------------- だんかい 3 5の わく ---------------- */
+function makeFrame(cells) {
+  S.fill = 0;
+  return `<div class="frame" id="mf">${Array.from({ length: cells }, (_, i) => `<button class="cl ${i < 5 ? 'r1' : ''}" data-act="cell" data-i="${i}"></button>`).join('')}</div>`;
+}
+function drawFill() {
+  [...$('#mf').children].forEach((c, i) => { c.innerHTML = i < S.fill ? dot(i >= 5 ? 't' : '') : ''; });
+}
+acts.cell = t => {
+  if (S.done) return; const i = +t.dataset.i;
+  if (i < S.fill) S.fill = i; else S.fill = Math.min(S.fill + 1, $('#mf').children.length);
+  drawFill(); say(S.fill ? NW[S.fill] : ''); arm();
+};
+acts.mdone = () => {
+  if (S.done) return; const n = S.q.n;
+  if (S.fill === n) PICKOK[S.id](S.q);
+  else again(`いま ${S.fill}。${n}に しよう`);
+};
+acts.five5 = () => { if (S.done) return; S.fill = Math.max(S.fill, 5); drawFill(); say('ご'); arm(); };
+R.five = q => {
+  if (q.mode === 'read') {
+    setQ(`<span class="say">いくつ？</span>`, 'いくつ？');
+    $('#stage').innerHTML = `<div class="cover" id="cov">${frameHTML(q.n, { cells: 5 })}</div>${choiceBtns([1, 2, 3, 4, 5])}`;
+    if (ST.hide) S.hide = setTimeout(() => { const c = $('#cov'); if (c && !S.done) { c.insertAdjacentHTML('beforeend', '<button class="cv" data-act="peek">もういちど みる</button>'); } }, 2500);
+  } else {
+    setQ(`<span class="big">${q.n}</span><span class="say">を つくろう</span>`, `${NW[q.n]}を つくろう`);
+    $('#stage').innerHTML = makeFrame(5) + `<button class="go" data-act="mdone">できた</button>`;
+  }
+};
+acts.peek = t => { t.remove(); };
+function hintPick(v) { document.querySelectorAll('.hint').forEach(e => e.classList.remove('hint')); const b = document.querySelector(`[data-act=pick][data-v="${v}"]`); if (b) b.classList.add('hint'); }
+function hintCells(n) { const mf = $('#mf'); if (!mf) return; [...mf.children].forEach((c, i) => c.classList.toggle('tg', i < n)); }
+HINT.five = q => { if (q.mode === 'read') { const c = $('#cov .cv'); if (c) c.remove(); hintPick(q.n); } else hintCells(q.n); };
+
+/* ---------------- だんかい 4 10の わく ---------------- */
+R.ten = q => {
+  if (q.mode === 'read') {
+    setQ(`<span class="say">いくつ？</span>`, 'いくつ？');
+    $('#stage').innerHTML = `<div class="cover" id="cov">${frameHTML(q.n)}</div>${choiceBtns(q.n === 5 ? [4, 5, 6] : [6, 7, 8, 9, 10])}`;
+    if (ST.hide) S.hide = setTimeout(() => { const c = $('#cov'); if (c && !S.done) c.insertAdjacentHTML('beforeend', '<button class="cv" data-act="peek">もういちど みる</button>'); }, 2500);
+  } else {
+    setQ(`<span class="big">${q.n}</span><span class="say">を つくろう</span>`, `${NW[q.n]}を つくろう。5の まとまりを つかってね`);
+    $('#stage').innerHTML = makeFrame(10) + `<div class="btns"><button class="go sec" data-act="five5">5の まとまり</button><button class="go" data-act="mdone">できた</button></div>`;
+  }
+};
+HINT.ten = q => {
+  if (q.mode === 'read') {
+    const c = $('#cov .cv'); if (c) c.remove();
+    hintPick(q.n);
+    if (q.n > 5) { const fb = $('#fb'); fb.className = 'fb again'; fb.innerHTML = `<span class="sen"><b>5</b>と <u>${q.n - 5}</u>で…</span>`; say(`ごと ${NW[q.n - 5]}で`); }
+  } else { hintCells(q.n); const b = document.querySelector('[data-act=five5]'); if (b && S.fill < 5) b.classList.add('hint'); }
+};
+
+/* ---------------- だんかい 5 かずと すうじ ---------------- */
+R.match = q => {
+  const opts = choicesFor(q.n, 1, 10);
+  if (q.mode === 'pic') {
+    setQ(`<span class="say">おなじ かずの すうじは どれ？</span>`, 'おなじ かずの すうじは どれ？');
+    $('#stage').innerHTML = frameHTML(q.n) + choiceBtns(opts);
+  } else {
+    setQ(`<span class="big">${q.n}</span><span class="say">の わくは どれ？</span>`, `${NW[q.n]}の わくは どれ？`);
+    $('#stage').innerHTML = `<div class="choices">${opts.map(v => `<button class="nb fr" data-act="pick" data-v="${v}">${frameHTML(v, { cls: 'sm' })}</button>`).join('')}</div>`;
+  }
+};
+HINT.match = q => hintPick(q.n);
+
+/* ---------------- だんかい 6 5から かぞえよう ---------------- */
+R.on = k => {
+  S.stage = 0; S.c = 0;
+  setQ(`<span class="say">5から かぞえよう</span>`, 'ごから かぞえよう。さいしょに、うえの 5の まとまりを タッチしてね');
+  $('#stage').innerHTML = `<div class="tf">
+      <button class="grp" data-act="on5" id="on5" aria-label="5の まとまり">${frameHTML(5, { cells: 5 })}<span class="g5">5</span></button>
+      <div id="onb">${frameHTML(0, { cells: 5 })}</div></div>
+    <div class="lab">あおい おはじき</div><div class="tray" id="tray" style="min-height:110px">${trayHTML(k, 't', 'ont')}</div><div id="ask"></div>`;
+};
+acts.on5 = () => {
+  if (S.done || S.stage > 0) return;
+  S.stage = 1; const g = $('#on5'); g.classList.remove('hint'); g.classList.add('on');
+  say('ご');
+  const s0 = S; setTimeout(() => { if (S === s0 && S.stage === 1 && S.c === 0) say('つぎに、あおいのを ひとつずつ タッチ'); }, 900); arm();
+};
+acts.ont = t => {
+  if (S.done) return;
+  if (S.stage === 0) { say('さきに、うえの 5の まとまりを タッチしよう'); $('#on5').classList.add('hint'); return; }
+  S.c++; t.remove();
+  $('#onb .frame').children[S.c - 1].innerHTML = dot('t', 5 + S.c);
+  say(NW[5 + S.c]);
+  if (S.c === S.q) {
+    clearTimeout(S.ht);
+    const s0 = S;
+    setTimeout(() => { if (S !== s0 || S.done || !$('#ask')) return; $('#ask').innerHTML = `<div class="stage"><div class="say" style="font-size:30px;font-weight:900">ぜんぶで いくつ？</div>${choiceBtns(choicesFor(5 + S.q, 5, 10))}</div>`; say('ぜんぶで いくつ？'); arm(); }, 700);
+  } else arm();
+};
+HINT.on = k => {
+  if (S.stage === 0) { $('#on5').classList.add('hint'); say('うえの 5の まとまりを タッチ'); }
+  else if (S.c < k) { const c = $('#tray .ct'); if (c) c.classList.add('hint'); }
+  else hintPick(5 + k);
+};
+
+/* ---------------- だんかい 7 たしざん ---------------- */
+function addStart() {
+  view = 'session';
+  main.innerHTML = `<div class="stage" style="margin-top:20px"><h2>たしざん（こたえが 6〜10）</h2>
+    <p class="lead">はじめは「わく あり」。8わり いじょう できる ように なったら「すうじだけ」へ。</p>
+    <div class="btns"><button class="go" data-act="addm" data-m="f">わく あり</button><button class="go sec" data-act="addm" data-m="p">すうじだけ</button></div></div>`;
+}
+acts.addm = t => startSession('add', t.dataset.m);
+R.add = q => {
+  const s = q.a + q.b;
+  setQ(`<span class="eq">${q.a}＋${q.b}＝<span class="bx">？</span></span>`, `${NW[q.a]}たす${NW[q.b]}、いくつ？`);
+  const fill = Array.from({ length: 10 }, (_, i) => i < q.a ? 'c' : i < s ? 't' : false);
+  $('#stage').innerHTML = (S.mode === 'f' ? `<div id="af">${frameHTML(0, { fill })}</div>` : `<div id="af"></div>`) +
+    `<div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => `<button class="nb" data-act="pick" data-v="${v}">${v}</button>`).join('')}</div>`;
+};
+HINT.add = q => {
+  const s = q.a + q.b;
+  const fill = Array.from({ length: 10 }, (_, i) => i < q.a ? 'c' : i < s ? 't' : false);
+  const af = $('#af');
+  af.innerHTML = frameHTML(0, { fill });
+  const cells = af.querySelector('.frame').children;
+  for (let i = q.a; i < s; i++) cells[i].innerHTML = dot('t', i + 1);
+  say(`${NW[q.a]}から かぞえて みよう`);
+};
+
+/* ---------------- はじめに：◯こ ちょうだい（たしかめ） ---------------- */
+function startCheck() {
+  stopSession(); view = 'check';
+  main.innerHTML = `<h2>◯こ ちょうだい（たしかめ）</h2>
+  <div class="panel"><h3>おうちの かたへ</h3>
+  <p>おはじきや ブロックなど、おなじ ものを 12こ くらい つくえに だして ください。がめんの かずを よみあげて「◯こ ちょうだい」と たのみ、おこさんが ちょうど その かずを わたせたかを おして ください。</p>
+  <p class="small">「いくつ？」と きくより、かずの いみを わかっているかが みえやすい たしかめかたです。ちがう ひに 2〜3かい やると より たしかです。けっかから、どの だんかいから はじめるかの めやすを だします。</p></div>
+  <div class="btns"><button class="go" data-act="cgo">はじめる</button></div>`;
+}
+acts.cgo = () => { S = { id: 'check', order: shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), i: 0, res: {} }; checkQ(); };
+function checkQ() {
+  const n = S.order[S.i];
+  main.innerHTML = `<div class="top"><div class="prog">${S.order.map((_, k) => `<i class="${k < S.i ? 'd' : k === S.i ? 'c' : ''}"></i>`).join('')}</div><button class="hb quit" data-act="home">やめる</button></div>
+  <div class="stage" style="margin-top:20px"><div class="eq" style="font-size:120px">${n}</div><div class="sen">こ ちょうだい</div>
+  <button class="go sec" data-act="csay">よみあげる</button>
+  <p class="lead">おこさんが わたした かずは？</p>
+  <div class="btns"><button class="go" data-act="cres" data-v="1">ちょうど ${n}こ</button><button class="go sec" data-act="cres" data-v="0">ちがう かず</button></div></div>`;
+  say(`${KO[n]} ちょうだい`);
+}
+acts.csay = () => say(`${KO[S.order[S.i]]} ちょうだい`);
+acts.cres = t => {
+  S.res[S.order[S.i]] = t.dataset.v === '1'; S.i++;
+  if (S.i < 10) return checkQ();
+  let k = 0; while (k < 10 && S.res[k + 1]) k++;
+  const suggest = k <= 4 ? 'count' : k < 10 ? 'give' : 'five';
+  const sugText = k <= 4 ? 'だんかい 1「かぞえよう」と だんかい 2「◯こ いれてね」を、かずの はんいを「5まで」にして' : k < 10 ? 'だんかい 2「◯こ いれてね」（10まで）' : 'だんかい 3「5の わく」';
+  if (k <= 4) { ST.max = 5; }
+  const rec = { t: Date.now(), menu: 'check', n: 10, ok: Object.values(S.res).filter(Boolean).length, okHint: 0, upto: k, res: S.res, suggest };
+  saveRec(rec);
+  main.innerHTML = `<h2>たしかめの けっか</h2>
+  <div class="panel"><div class="chk">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => `<div class="${S.res[v] ? 'y' : ''}">${v}<br>${S.res[v] ? '○' : '−'}</div>`).join('')}</div>
+  <p style="margin-top:14px">1から つづけて できた ところ：<b>${k ? `1〜${k}` : 'まだ'}</b></p>
+  <p>はじめる めやす：<b>${sugText}</b> から。</p>
+  <p class="small">ホームの「おすすめ」に しるしを つけました。めやすは ていあんです。ようすを みて えらんで ください。</p></div>
+  <div class="btns"><button class="go" data-act="home">ホームへ</button></div>`;
+  S = null;
+};
+
+/* ---------------- すごろく ---------------- */
+function startSugo() {
+  stopSession(); view = 'session';
+  const N = ST.sugo;
+  S = { id: 'sugo', N, pos: [0, 0], turn: 0, steps: 0, need: 0, moves: 0, ok: 0, okHint: 0, answered: 0, saved: false, first: true };
+  drawSugo('さいころを ふろう'); say('すごろく。さいころを ふろう');
+}
+function drawSugo(msg, die) {
+  const N = S.N, two = ST.two;
+  let sq = `<div class="sq st" data-i="0">スタート<span class="pc">${S.pos[0] === 0 ? '<i class="a"></i>' : ''}${two && S.pos[1] === 0 ? '<i class="b"></i>' : ''}</span></div>`;
+  for (let i = 1; i <= N; i++) sq += `<button class="sq ${i === N ? 'gl' : ''}" data-act="sq" data-i="${i}">${i}<span class="pc">${S.pos[0] === i ? '<i class="a"></i>' : ''}${two && S.pos[1] === i ? '<i class="b"></i>' : ''}</span></button>`;
+  const who = S.turn === 0 ? '<i style="width:30px;height:30px;border-radius:50%;background:var(--coral);display:inline-block"></i> きみの ばん' : '<i style="width:30px;height:30px;border-radius:50%;background:var(--teal);display:inline-block"></i> おうちの ひとの ばん';
+  main.innerHTML = `<div class="top"><div class="turn">${two ? who : ''}</div><button class="hb quit" data-act="home">おわる</button></div>
+  <div class="board" id="board">${sq}</div>
+  <div class="stage"><div id="dieBox">${die ? dieHTML(die) : ''}</div><div class="sen" id="smsg">${msg}</div>
+  ${S.need || S.over ? '' : '<button class="go" data-act="roll">さいころを ふる</button>'}</div><div class="fb" id="fb"></div>`;
+  const cur = document.querySelector(`.sq[data-i="${S.pos[S.turn]}"]`);
+  if (cur) cur.scrollIntoView({ inline: 'center', block: 'nearest' });
+}
+const PIPS = { 1: [5], 2: [1, 9], 3: [1, 5, 9] };
+const dieHTML = v => `<div class="die">${Array.from({ length: 9 }, (_, i) => PIPS[v].includes(i + 1) ? '<i></i>' : '<span></span>').join('')}</div>`;
+acts.roll = () => {
+  const v = rnd(1, 3); S.need = v; S.die = v; S.first = true;
+  drawSugo(`${v}マス すすもう。となりの マスを タッチ`, v);
+  say(`${NW[v]}。${NW[v]}マス すすもう`); armSugo();
+};
+function armSugo() {
+  clearTimeout(S.ht);
+  if (ST.hint > 0) S.ht = setTimeout(() => { const n = document.querySelector(`.sq[data-i="${S.pos[S.turn] + 1}"]`); if (n) { n.classList.add('hint'); S.first = false; } }, ST.hint * 1000);
+}
+acts.sq = t => {
+  if (!S.need) return;
+  const i = +t.dataset.i, p = S.pos[S.turn];
+  if (i !== p + 1) { say('となりの マスだよ'); S.first = false; const n = document.querySelector(`.sq[data-i="${p + 1}"]`); if (n) n.classList.add('hint'); return; }
+  S.moves++; if (S.first) S.ok++; else S.okHint++; S.answered++;
+  S.pos[S.turn] = i; S.need--; S.first = true;
+  if (i === S.N) { S.need = 0; S.over = true; drawSugo('ゴール！', S.die); clearTimeout(S.ht); chime(); say(`${NW[i]}。ゴール！`); return sugoEnd(); }
+  if (S.need > 0) { drawSugo(`あと ${S.need}マス`, S.die); say(NW[i]); armSugo(); return; }
+  clearTimeout(S.ht);
+  say(`${NW[i]}の マス`);
+  const who = S.turn === 0 ? 'きみ' : 'おうちの ひと';
+  if (ST.two) S.turn = 1 - S.turn;
+  drawSugo(ST.two ? `${who}は ${i}の マス。つぎは ${S.turn === 0 ? 'きみ' : 'おうちの ひと'}の ばん` : `${i}の マスに ついたよ`);
+};
+function sugoEnd() {
+  const winner = S.turn;
+  S.saved = true;
+  saveRec({ t: Date.now(), menu: 'sugo', n: S.moves, ok: S.ok, okHint: S.okHint, len: S.N });
+  $('#fb').className = 'fb ok';
+  $('#fb').innerHTML = `<div>${ST.two ? (winner === 0 ? 'きみが さきに ゴール！' : 'おうちの ひとが さきに ゴール！') : 'ゴール！'}</div><div class="btns"><button class="go" data-act="sugoagain">もういちど</button><button class="go sec" data-act="home">ホームへ</button></div>`;
+}
+acts.sugoagain = () => startSugo();
+
+/* ---------------- おうちの かた ---------------- */
+let ptab = 'rec';
+const GUIDE = [
+  ['はじめに', '◯こ ちょうだい', '1〜10の どこまで ちょうど わたせるかで、はじめる だんかいを きめる'],
+  ['1', 'かぞえよう', '10まで、3かい つづけて せいかく'],
+  ['2', '◯こ いれてね', '1〜10で 9わり いじょう'],
+  ['3', '5の わく', '5の わくを かぞえずに こたえられる'],
+  ['4', '10の わく', '6〜10を かぞえずに こたえられる'],
+  ['5', 'かずと すうじ', '1〜10で 9わり いじょう'],
+  ['6', '5から かぞえよう', 'こたえ 6〜10で 8わり いじょう'],
+  ['7', 'たしざん', 'すうじだけで 8わり いじょう'],
+];
+const fmt = t => { const d = new Date(t); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const pct = r => r.n ? Math.round(r.ok / r.n * 100) : 0;
+function recText(recs, sep) {
+  const head = ['にちじ', 'れんしゅう', 'もんだいすう', 'ひとりで せいかい', 'ヒントで せいかい', 'ひとりで せいかいの わりあい(%)', 'メモ'];
+  const rows = recs.map(r => [fmt(r.t), NAME[r.menu] || r.menu, r.n, r.ok, r.okHint, pct(r),
+    r.menu === 'check' ? `1から つづけて ${r.upto}まで` : r.menu === 'sugo' ? `${r.len}マス` : r.max ? `${r.max}まで` : '']);
+  const q = v => sep === ',' ? `"${String(v).replace(/"/g, '""')}"` : String(v);
+  return [head, ...rows].map(a => a.map(q).join(sep)).join('\n');
+}
+async function renderParent() {
+  stopSession();
+  if (S && S.answered > 0 && !S.saved) finishSession(true);
+  S = null; view = 'parent';
+  try { speechSynthesis.cancel(); } catch (e) {}
+  const tabs = [['rec', 'きろく'], ['guide', 'すすめかた'], ['set', 'せってい']];
+  main.innerHTML = `<h2>おうちの かたへ</h2><div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${ptab === k}" data-act="ptab" data-k="${k}">${l}</button>`).join('')}</div><div id="pbody"><p class="lead">よみこみ中…</p></div>`;
+  const body = $('#pbody');
+  if (ptab === 'set') return renderSet(body);
+  if (ptab === 'guide') {
+    body.innerHTML = `<div class="panel"><h3>だんかいと つぎへ すすむ めやす</h3><div class="scroll"><table><thead><tr><th>だんかい</th><th>れんしゅう</th><th>めやす（ていあん）</th></tr></thead><tbody>${GUIDE.map(g => `<tr><td>${g[0]}</td><td>${g[1]}</td><td>${g[2]}</td></tr>`).join('')}</tbody></table></div>
+    <p class="small">めやすは けんきゅうで きまった きじゅんでは なく、ていあんです。せんせいや しゅじいと そうだんして かえて ください。すごろくは どの だんかいと いっしょに やっても かまいません。</p></div>
+    <div class="panel"><h3>つかうときの こつ</h3><ul>
+    <li>1かい 10〜15ふん くらい。みじかく、なんかいも。</li>
+    <li>はじめは できる だんかいから。さいごの 1もんは いつも かんたんな もんだいです。</li>
+    <li>こたえが でないときは、${ST.hint ? ST.hint + 'びょう' : 'すこし'} まってから ヒントが でます（せっていで かえられます）。</li>
+    <li>できた ことを ぐたいてきに ほめて ください（「5と 2で 7って わかったね」など）。</li>
+    <li>てんめつや はげしい うごきは つかって いません。おとは ちいさく やさしい ものだけです。</li>
+    <li>ホームがめんに ついか すると、アプリの ように ひらけます（Safariの きょうゆう ボタン →「ホーム画面に追加」）。</li></ul></div>`;
+    return;
+  }
+  const recs = await loadRecs();
+  if (view !== 'parent' || ptab !== 'rec') return;
+  const latest = {};
+  recs.forEach(r => { const k = r.menu.startsWith('add') ? r.menu : r.menu; (latest[k] = latest[k] || []).push(r); });
+  const sumRows = Object.entries(latest).map(([k, a]) => {
+    const last3 = a.slice(0, 3);
+    return `<tr><td>${esc(NAME[k] || k)}</td><td class="n">${a.length}かい</td><td class="n">${last3.map(r => r.menu === 'sugo' ? `${r.n}マス` : `${pct(r)}%`).join(' ／ ')}</td></tr>`;
+  }).join('');
+  body.innerHTML = `<div class="panel"><p class="small" style="margin:0">${storeMode === 'db' ? 'きろくは あなたの アカウントに ほぞん されます。ほかの ひとには みえません。' : 'きろくは この たんまつ（ブラウザ）だけに のこります。べつの たんまつでは みえません。'}</p></div>
+  <div class="panel"><h3>れんしゅうごとの まとめ</h3>${recs.length ? `<div class="scroll"><table><thead><tr><th>れんしゅう</th><th class="n">かいすう</th><th class="n">さいきん 3かい（ひとりで せいかい）</th></tr></thead><tbody>${sumRows}</tbody></table></div>` : '<p>まだ きろくが ありません。れんしゅうを すると ここに でます。</p>'}</div>
+  ${recs.length ? `<div class="panel"><h3>ひづけごとの きろく</h3><div class="scroll"><table><thead><tr><th>にちじ</th><th>れんしゅう</th><th class="n">もんだい</th><th class="n">ひとりで</th><th class="n">ヒントで</th><th>メモ</th></tr></thead><tbody>
+  ${recs.slice(0, 300).map(r => `<tr><td>${esc(fmt(r.t))}</td><td>${esc(NAME[r.menu] || r.menu)}</td><td class="n">${+r.n || 0}</td><td class="n">${+r.ok || 0}</td><td class="n">${+r.okHint || 0}</td><td>${esc(r.menu === 'check' ? `1〜${r.upto}まで できた` : r.menu === 'sugo' ? `${r.len}マス` : r.max ? `${r.max}まで` : '')}</td></tr>`).join('')}
+  </tbody></table></div>
+  <p class="small">「ひとりで」は ヒントなしで さいしょに せいかいした かず、「ヒントで」は ヒントや やりなおしの あとで せいかいした かずです。</p>
+  <div class="btns" style="justify-content:flex-start">${DL ? '<button class="go" data-act="csv">CSVファイルで ほぞん</button>' : ''}<button class="go sec" data-act="copy">ひょうを コピー</button></div><div id="out"></div></div>` : ''}`;
+  S = { recs };
+}
+acts.ptab = t => { ptab = t.dataset.k; renderParent(); };
+acts.csv = async () => {
+  const recs = S && S.recs || []; const d = new Date();
+  try { await DL.save({ filename: `kazu_kiroku_${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.csv`, data: '﻿' + recText([...recs].reverse(), ',') }); $('#out').innerHTML = '<p class="small">ほぞん しました。</p>'; }
+  catch (e) { $('#out').innerHTML = '<p class="small">ほぞん できませんでした。「ひょうを コピー」を つかって ください。</p>'; }
+};
+acts.copy = async () => {
+  const txt = recText([...(S && S.recs || [])].reverse(), '\t');
+  try { await navigator.clipboard.writeText(txt); $('#out').innerHTML = '<p class="small">コピー しました。メモや メールに はりつけ られます。</p>'; }
+  catch (e) { $('#out').innerHTML = '<p class="small">したの ぶんを えらんで コピー して ください。</p><textarea readonly></textarea>'; $('#out textarea').value = txt; }
+};
+function renderSet(body) {
+  const seg = (key, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-act="set" data-k="${key}" data-v="${v}" aria-pressed="${String(ST[key]) === String(v)}">${l}</button>`).join('')}</div>`;
+  body.innerHTML = `<div class="panel set">
+  <label>よみあげ ${seg('speak', [[true, 'あり'], [false, 'なし']])}</label>
+  <label>よみあげの はやさ ${seg('rate', [[0.65, 'とても ゆっくり'], [0.8, 'ゆっくり'], [0.95, 'ふつう']])}</label>
+  <div><div style="font-size:18px;margin-bottom:6px">こえ</div>${jaVoices.length ? `<div class="seg">${jaVoices.slice(0, 8).map(v => `<button data-act="voice" data-n="${esc(v.name)}" aria-pressed="${jaVoice && jaVoice.name === v.name}">${esc(v.name.replace(/\s*\(.*?\)\s*/g, ' ').trim() || v.name)}${/enhanced|premium|natural|拡張|プレミアム/i.test(v.name) ? '（きれい）' : ''}</button>`).join('')}</div>` : '<p class="small" style="margin:0">この ブラウザでは こえを えらべません。</p>'}
+  <p class="small" style="margin:6px 0 0">もっと ききとりやすい こえに するには：iPadの「せってい」→「アクセシビリティ」→「よみあげコンテンツ」→「こえ」→「日本語」で「Kyoko（拡張）」などを ダウンロード して から、この がめんを ひらきなおして えらんで ください。</p></div>
+  <label>ヒントが でるまで ${seg('hint', [[3, '3びょう'], [4, '4びょう'], [5, '5びょう'], [0, 'ださない']])}</label>
+  <label>だんかい 1・2 の かず ${seg('max', [[5, '5まで'], [10, '10まで']])}</label>
+  <label>5・10の わくを すこし したら かくす ${seg('hide', [[false, 'かくさない'], [true, 'かくす']])}</label>
+  <p class="small" style="margin:-6px 0 0">「かぞえずに わかる」を めざす ときに つかいます。かくすのは ゆっくり きえる だけで、てんめつは しません。</p>
+  <label>すごろくの ながさ ${seg('sugo', [[10, '1〜10'], [20, '1〜20']])}</label>
+  <label>すごろくを ふたりで ${seg('two', [[true, 'ふたりで'], [false, 'ひとりで']])}</label>
+  <div><button class="go sec" data-act="test">よみあげを ためす</button></div></div>`;
+}
+acts.set = t => {
+  const k = t.dataset.k, v = t.dataset.v;
+  ST[k] = v === 'true' ? true : v === 'false' ? false : +v; saveST(); renderSet($('#pbody'));
+};
+acts.test = () => say('いち、に、さん。ごと さんで はち');
+acts.voice = t => { ST.voice = t.dataset.n; saveST(); pickVoice(); renderSet($('#pbody')); say('いち、に、さん。ごと さんで はち'); };
+
+goHome();
+}
+</script>
+</body>
+</html>
