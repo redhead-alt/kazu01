@@ -186,7 +186,7 @@ const pickVoice = () => {
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 // よみあげ用：ことばの あいだの すきま（くうはく）は よみの とぎれに なるので とる
 const speakText = t => String(t).replace(/<[^>]+>/g, '').replace(/[ 　]+/g, '');
-let sayTimer = null;
+let sayTimer = null, speakUntil = 0;
 function say(text) {
   if (!ST.speak || !text) return;
   const t = speakText(text);
@@ -196,6 +196,8 @@ function say(text) {
         if (!jaVoice) pickVoice();
         const u = new SpeechSynthesisUtterance(t);
         u.lang = 'ja-JP'; u.rate = ST.rate; u.pitch = 1.05; u.volume = 1; if (jaVoice) u.voice = jaVoice;
+        speakUntil = Date.now() + Math.max(800, t.length * 230 / ST.rate);
+        u.onend = () => { speakUntil = Date.now(); };
         speechSynthesis.speak(u);
       };
       clearTimeout(sayTimer);
@@ -334,7 +336,7 @@ function nextQ() {
   stopSession();
   main.dataset.m = S.id;
   if (S.i >= S.total) return finishSession();
-  S.q = S.qs[S.i]; S.first = true; S.hinted = false; S.done = false; S.miss = 0;
+  S.q = S.qs[S.i]; S.first = true; S.hinted = false; S.done = false; S.miss = 0; S.hl = 0;
   main.innerHTML = `<div class="top"><div class="prog">${Array.from({ length: S.total }, (_, k) => `<i class="${k < S.i ? 'd' : k === S.i ? 'c' : ''}"></i>`).join('')}</div>
     <button class="hb quit" data-act="home">おわる</button></div>
     <div class="q" id="q"></div><div class="stage" id="stage"></div><div class="fb" id="fb"></div>`;
@@ -343,7 +345,26 @@ function nextQ() {
 }
 function setQ(html, speech) { $('#q').innerHTML = ear + html; S.speech = speech; say(speech); }
 acts.again = () => say(S && S.speech);
-function arm() { clearTimeout(S.ht); if (ST.hint > 0 && !S.done) S.ht = setTimeout(() => { if (S && !S.done) { S.hinted = true; HINT[S.id] && HINT[S.id](S.q); } }, ST.hint * 1000); }
+// ヒントの まち じかんは、よみあげが おわってから かぞえる。
+// 1かいめ：こえで もういちど うながす（こたえは みせない）。2かいめ：こたえの ボタンに きいろい しるし。
+function arm() {
+  clearTimeout(S.ht);
+  if (ST.hint <= 0 || S.done) return;
+  const lv = S.hl >= 1 ? 2 : 1, s0 = S;
+  const fire = () => {
+    if (S !== s0 || S.done) return;
+    const left = speakUntil - Date.now();
+    if (left > 0) { S.ht = setTimeout(fire, left + 300); return; }
+    giveHint(lv);
+  };
+  S.ht = setTimeout(fire, (lv === 1 ? ST.hint : ST.hint * 2) * 1000 + Math.max(0, speakUntil - Date.now()));
+}
+function giveHint(lv) {
+  S.hl = Math.max(S.hl, lv);
+  const revealed = HINT[S.id] ? HINT[S.id](S.q, lv) : false;
+  if (revealed) S.hinted = true;
+  if (!revealed) arm();
+}
 function good(text, speech) {
   if (S.done) return; S.done = true; clearTimeout(S.ht);
   S.answered++;
@@ -358,7 +379,7 @@ function again(text, speech) {
   S.first = false; S.miss++;
   const fb = $('#fb'); fb.className = 'fb again'; fb.textContent = text || 'もういちど やってみよう';
   say(speech || fb.textContent);
-  if (S.miss >= 2 && HINT[S.id]) { S.hinted = true; HINT[S.id](S.q); } else arm();
+  if (S.miss >= 2) giveHint(2); else arm();
 }
 acts.next = () => { S.i++; nextQ(); };
 function finishSession(partial) {
@@ -418,15 +439,16 @@ acts.tap = t => {
       setTimeout(() => {
         if (S !== s0 || S.done || !$('#ask')) return;
         $('#ask').innerHTML = `<div class="stage"><div class="say" style="font-size:30px;font-weight:900">ぜんぶで いくつ？</div>${choiceBtns(choicesFor(S.q, 1, 10))}</div>`;
-        say('ぜんぶで いくつ？'); arm();
+        S.hl = 0; say('ぜんぶで いくつ？'); arm();
       }, 700);
     } else arm();
   }
 };
-HINT.count = n => {
+HINT.count = (n, lv) => {
   document.querySelectorAll('.hint').forEach(e => e.classList.remove('hint'));
-  if (S.c < n) { const c = $('#tray .ct'); if (c) c.classList.add('hint'); }
-  else { const b = document.querySelector(`[data-act=pick][data-v="${n}"]`); if (b) b.classList.add('hint'); else say(`さいごに いった かずが ぜんぶの かずだよ`); }
+  if (S.c < n) { const c = $('#tray .ct'); if (c) c.classList.add('hint'); return false; }
+  if (lv < 2) { say('さいごに いった かずが、ぜんぶの かずだよ'); return false; }
+  hintPick(n); return true;
 };
 acts.pick = t => {
   const v = +t.dataset.v; if (S.done) return;
@@ -471,10 +493,11 @@ acts.gdone = () => {
   if (k === n) good(`<b>${n}</b>こ ちょうど！`, `${KO[n]}、ちょうど。よく できたね`);
   else again(k > n ? `いま ${k}こ。${n}こに しよう` : `いま ${k}こ。${n}こに しよう`);
 };
-HINT.give = n => {
+HINT.give = (n, lv) => {
+  if (lv < 2) { say('はこの なかを かぞえて みよう'); return false; }
   const k = boxN(); const fb = $('#fb'); fb.className = 'fb again';
   fb.textContent = k < n ? `あと ${n - k}こ` : k > n ? `${k - n}こ もどそう` : 'できたを おしてね';
-  say(fb.textContent);
+  say(fb.textContent); return true;
 };
 
 /* ---------------- だんかい 3 5の わく ---------------- */
@@ -509,7 +532,11 @@ R.five = q => {
 acts.peek = t => { t.remove(); };
 function hintPick(v) { document.querySelectorAll('.hint').forEach(e => e.classList.remove('hint')); const b = document.querySelector(`[data-act=pick][data-v="${v}"]`); if (b) b.classList.add('hint'); }
 function hintCells(n) { const mf = $('#mf'); if (!mf) return; [...mf.children].forEach((c, i) => c.classList.toggle('tg', i < n)); }
-HINT.five = q => { if (q.mode === 'read') { const c = $('#cov .cv'); if (c) c.remove(); hintPick(q.n); } else hintCells(q.n); };
+HINT.five = (q, lv) => {
+  if (q.mode === 'read') { const c = $('#cov .cv'); if (c) c.remove(); if (lv < 2) { say('よく みてね。いくつ かな'); return false; } hintPick(q.n); return true; }
+  if (lv < 2) { say(`${NW[q.n]}を つくろう`); return false; }
+  hintCells(q.n); return true;
+};
 
 /* ---------------- だんかい 4 10の わく ---------------- */
 R.ten = q => {
@@ -522,12 +549,17 @@ R.ten = q => {
     $('#stage').innerHTML = makeFrame(10) + `<div class="btns"><button class="go sec" data-act="five5">5の まとまり</button><button class="go" data-act="mdone">できた</button></div>`;
   }
 };
-HINT.ten = q => {
+HINT.ten = (q, lv) => {
   if (q.mode === 'read') {
     const c = $('#cov .cv'); if (c) c.remove();
+    if (lv < 2) { say(q.n > 5 ? 'うえは 5。したは いくつ？' : 'よく みてね。いくつ かな'); return false; }
     hintPick(q.n);
     if (q.n > 5) { const fb = $('#fb'); fb.className = 'fb again'; fb.innerHTML = `<span class="sen"><b>5</b>と <u>${q.n - 5}</u>で…</span>`; say(`ごと ${NW[q.n - 5]}で`); }
-  } else { hintCells(q.n); const b = document.querySelector('[data-act=five5]'); if (b && S.fill < 5) b.classList.add('hint'); }
+    return true;
+  }
+  const b = document.querySelector('[data-act=five5]');
+  if (lv < 2) { if (b && S.fill < 5) b.classList.add('hint'); say('5の まとまりを つかおう'); return false; }
+  hintCells(q.n); return true;
 };
 
 /* ---------------- だんかい 5 かずと すうじ ---------------- */
@@ -541,7 +573,10 @@ R.match = q => {
     $('#stage').innerHTML = `<div class="choices">${opts.map(v => `<button class="nb fr" data-act="pick" data-v="${v}">${frameHTML(v, { cls: 'sm' })}</button>`).join('')}</div>`;
   }
 };
-HINT.match = q => hintPick(q.n);
+HINT.match = (q, lv) => {
+  if (lv < 2) { say(q.mode === 'pic' ? 'おはじきを かぞえて みよう' : `${NW[q.n]}この わくを さがそう`); return false; }
+  hintPick(q.n); return true;
+};
 
 /* ---------------- だんかい 6 5から かぞえよう ---------------- */
 R.on = k => {
@@ -567,13 +602,14 @@ acts.ont = t => {
   if (S.c === S.q) {
     clearTimeout(S.ht);
     const s0 = S;
-    setTimeout(() => { if (S !== s0 || S.done || !$('#ask')) return; $('#ask').innerHTML = `<div class="stage"><div class="say" style="font-size:30px;font-weight:900">ぜんぶで いくつ？</div>${choiceBtns(choicesFor(5 + S.q, 5, 10))}</div>`; say('ぜんぶで いくつ？'); arm(); }, 700);
+    setTimeout(() => { if (S !== s0 || S.done || !$('#ask')) return; $('#ask').innerHTML = `<div class="stage"><div class="say" style="font-size:30px;font-weight:900">ぜんぶで いくつ？</div>${choiceBtns(choicesFor(5 + S.q, 5, 10))}</div>`; S.hl = 0; say('ぜんぶで いくつ？'); arm(); }, 700);
   } else arm();
 };
-HINT.on = k => {
-  if (S.stage === 0) { $('#on5').classList.add('hint'); say('うえの 5の まとまりを タッチ'); }
-  else if (S.c < k) { const c = $('#tray .ct'); if (c) c.classList.add('hint'); }
-  else hintPick(5 + k);
+HINT.on = (k, lv) => {
+  if (S.stage === 0) { $('#on5').classList.add('hint'); say('うえの 5の まとまりを タッチ'); return false; }
+  if (S.c < k) { const c = $('#tray .ct'); if (c) c.classList.add('hint'); return false; }
+  if (lv < 2) { say('さいごに いった かずが、ぜんぶの かずだよ'); return false; }
+  hintPick(5 + k); return true;
 };
 
 /* ---------------- だんかい 3の つぎ □は いくつ？ ---------------- */
@@ -601,7 +637,7 @@ function missRow(q, full) {
 }
 function missShow(full) { const w = $('#mwrap'); if (w) { w.innerHTML = missRow(S.q, full); S.mfill = full ? S.q.T - S.q.a : 0; } }
 R.miss = q => {
-  S.mfill = 0; S.mh = 0;
+  S.mfill = 0;
   setQ(`<span class="eq">${q.a}＋<span class="bx" id="mbx">?</span>＝${q.T}</span>`, `${NW[q.a]}と、いくつで、${NW[q.T]}？`);
   $('#stage').innerHTML = `<div id="mwrap">${S.mode === 'f' ? missRow(q, false) : ''}</div>${choiceBtns([1, 2, 3, 4, 5])}`;
 };
@@ -613,11 +649,14 @@ acts.mcell = t => {
   if (S.mfill) say(NW[S.mfill]);
   arm();
 };
-HINT.miss = q => {
-  S.mh++;
-  if (S.mode === 'p' && !$('#mrow')) { missShow(false); say('わくで かんがえて みよう。あいている ところは いくつ？'); return; }
-  if (S.mh === 1 && S.mfill < q.T - q.a) { [...$('#mrow').children].forEach((c, k) => c.classList.toggle('tg', k >= q.a)); say('あいている ところは いくつ？'); return; }
-  hintPick(q.T - q.a);
+HINT.miss = (q, lv) => {
+  if (lv < 2) {
+    if (S.mode === 'p' && !$('#mrow')) { missShow(false); say('わくで かんがえて みよう。あいている ところは いくつ？'); }
+    else say('あいている ところは いくつ？');
+    return false;
+  }
+  if (!$('#mrow')) missShow(false);
+  hintPick(q.T - q.a); return true;
 };
 
 /* ---------------- だんかい 7 たしざん ---------------- */
@@ -635,14 +674,18 @@ R.add = q => {
   $('#stage').innerHTML = (S.mode === 'f' ? `<div id="af">${frameHTML(0, { fill })}</div>` : `<div id="af"></div>`) +
     `<div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => `<button class="nb" data-act="pick" data-v="${v}">${v}</button>`).join('')}</div>`;
 };
-HINT.add = q => {
+HINT.add = (q, lv) => {
   const s = q.a + q.b;
+  if (lv < 2) {
+    if (S.mode === 'p') { $('#af').innerHTML = frameHTML(0, { fill: Array.from({ length: 10 }, (_, i) => i < q.a ? 'c' : i < s ? 't' : false) }); }
+    say(`${NW[q.a]}から かぞえて みよう`); return false;
+  }
   const fill = Array.from({ length: 10 }, (_, i) => i < q.a ? 'c' : i < s ? 't' : false);
   const af = $('#af');
   af.innerHTML = frameHTML(0, { fill });
   const cells = af.querySelector('.frame').children;
   for (let i = q.a; i < s; i++) cells[i].innerHTML = dot('t', i + 1);
-  say(`${NW[q.a]}から かぞえて みよう`);
+  hintPick(s); return true;
 };
 
 /* ---------------- はじめに：◯こ ちょうだい（たしかめ） ---------------- */
@@ -774,7 +817,7 @@ async function renderParent() {
     <div class="panel"><h3>つかうときの こつ</h3><ul>
     <li>1かい 10〜15ふん くらい。みじかく、なんかいも。</li>
     <li>はじめは できる だんかいから。さいごの 1もんは いつも かんたんな もんだいです。</li>
-    <li>こたえが でないときは、${ST.hint ? ST.hint + 'びょう' : 'すこし'} まってから ヒントが でます（せっていで かえられます）。</li>
+    <li>こたえが でないときは、よみあげが おわって ${ST.hint ? ST.hint + 'びょう' : 'しばらく'} たつと、まず こえで もういちど うながします（こたえは みせません）。それでも でないときや 2かい まちがえた ときに、こたえの ボタンに きいろい しるしが でます。まつ じかんは せっていで かえられます。</li>
     <li>できた ことを ぐたいてきに ほめて ください（「5と 2で 7って わかったね」など）。</li>
     <li>てんめつや はげしい うごきは つかって いません。おとは ちいさく やさしい ものだけです。</li>
     <li>ホームがめんに ついか すると、アプリの ように ひらけます（Safariの きょうゆう ボタン →「ホーム画面に追加」）。</li></ul></div>`;
@@ -793,7 +836,7 @@ async function renderParent() {
   ${recs.length ? `<div class="panel"><h3>ひづけごとの きろく</h3><div class="scroll"><table><thead><tr><th>にちじ</th><th>れんしゅう</th><th class="n">もんだい</th><th class="n">ひとりで</th><th class="n">ヒントで</th><th>メモ</th></tr></thead><tbody>
   ${recs.slice(0, 300).map(r => `<tr><td>${esc(fmt(r.t))}</td><td>${esc(NAME[r.menu] || r.menu)}</td><td class="n">${+r.n || 0}</td><td class="n">${+r.ok || 0}</td><td class="n">${+r.okHint || 0}</td><td>${esc(r.menu === 'check' ? `1〜${r.upto}まで できた` : r.menu === 'sugo' ? `${r.len}マス` : r.max ? `${r.max}まで` : '')}</td></tr>`).join('')}
   </tbody></table></div>
-  <p class="small">「ひとりで」は ヒントなしで さいしょに せいかいした かず、「ヒントで」は ヒントや やりなおしの あとで せいかいした かずです。</p>
+  <p class="small">「ひとりで」は きいろい しるし（こたえの ヒント）なしで さいしょに せいかいした かず、「ヒントで」は きいろい しるしや やりなおしの あとで せいかいした かずです。こえかけだけで こたえた ときは「ひとりで」に はいります。</p>
   <div class="btns" style="justify-content:flex-start">${DL ? '<button class="go" data-act="csv">CSVファイルで ほぞん</button>' : ''}<button class="go sec" data-act="copy">ひょうを コピー</button></div><div id="out"></div></div>` : ''}`;
   S = { recs };
 }
@@ -815,7 +858,7 @@ function renderSet(body) {
   <label>よみあげの はやさ ${seg('rate', [[0.65, 'とても ゆっくり'], [0.8, 'ゆっくり'], [0.95, 'ふつう']])}</label>
   <div><div style="font-size:18px;margin-bottom:6px">こえ</div>${jaVoices.length ? `<div class="seg">${jaVoices.slice(0, 8).map(v => `<button data-act="voice" data-n="${esc(v.name)}" aria-pressed="${jaVoice && jaVoice.name === v.name}">${esc(v.name.replace(/\s*\(.*?\)\s*/g, ' ').trim() || v.name)}${/enhanced|premium|natural|拡張|プレミアム/i.test(v.name) ? '（きれい）' : ''}</button>`).join('')}</div>` : '<p class="small" style="margin:0">この ブラウザでは こえを えらべません。</p>'}
   <p class="small" style="margin:6px 0 0">もっと ききとりやすい こえに するには：iPadの「せってい」→「アクセシビリティ」→「よみあげコンテンツ」→「こえ」→「日本語」で「Kyoko（拡張）」などを ダウンロード して から、この がめんを ひらきなおして えらんで ください。</p></div>
-  <label>ヒントが でるまで ${seg('hint', [[3, '3びょう'], [4, '4びょう'], [5, '5びょう'], [0, 'ださない']])}</label>
+  <label>こえかけ（ヒント）までの じかん ${seg('hint', [[3, '3びょう'], [4, '4びょう'], [5, '5びょう'], [0, 'ださない']])}</label>
   <label>だんかい 1・2 の かず ${seg('max', [[5, '5まで'], [10, '10まで']])}</label>
   <label>5・10の わくを すこし したら かくす ${seg('hide', [[false, 'かくさない'], [true, 'かくす']])}</label>
   <p class="small" style="margin:-6px 0 0">「かぞえずに わかる」を めざす ときに つかいます。かくすのは ゆっくり きえる だけで、てんめつは しません。</p>
