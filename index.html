@@ -77,6 +77,21 @@ h2{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:900}
 .grp.on{box-shadow:0 0 0 6px var(--coral)}
 .grp .g5{position:absolute;left:-44px;top:50%;transform:translateY(-50%);font-size:32px;font-weight:900;color:var(--coral-d)}
 #onb{padding:0 6px}
+.mrow{display:grid;grid-template-columns:repeat(var(--n),var(--c,clamp(56px,11vw,92px)));border:4px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--paper)}
+.mrow .cl{width:var(--c,clamp(56px,11vw,92px));aspect-ratio:1;border:2px solid var(--line);display:grid;place-items:center;padding:0;background:transparent}
+.mrow .cl .ct{width:76%;height:76%;font-size:clamp(14px,2.4vw,24px)}
+.mrow .em:not(.f)::after{content:"";width:58%;aspect-ratio:1;border-radius:50%;border:3px dashed var(--line)}
+.mrow .cl.tg{background:color-mix(in srgb,var(--hint) 30%,transparent)}
+.eq .bx.fil{color:var(--teal-d)}
+main[data-m=miss] .q{justify-content:center;margin:18px 0 28px}
+main[data-m=miss] .q .eq{font-size:clamp(64px,14vw,124px)}
+main[data-m=miss] .q .ear{position:absolute;left:max(4vw,16px)}
+main[data-m=miss] .q{position:relative}
+main[data-m=miss] .stage{gap:34px}
+main[data-m=miss] .mrow{--c:clamp(60px,13vw,112px)}
+main[data-m=miss] .choices{gap:16px}
+main[data-m=miss] .nb{min-width:clamp(80px,14vw,116px);height:clamp(80px,14vw,116px);font-size:clamp(44px,8vw,62px)}
+main[data-m=miss] .fb{margin-top:22px}
 .frame .cl.tg{background:color-mix(in srgb,var(--hint) 30%,transparent)}
 .cover{position:relative}
 .cover .cv{position:absolute;inset:0;background:var(--paper);border:4px solid var(--ink);border-radius:10px;display:grid;place-items:center;font-size:40px;font-weight:900;color:var(--sub);transition:opacity .4s}
@@ -153,7 +168,7 @@ const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 /* ---------------- せってい ---------------- */
-const DEF = { speak: true, rate: 0.8, hint: 4, max: 10, hide: false, sugo: 10, two: true, start: '', voice: '' };
+const DEF = { speak: true, rate: 0.8, hint: 4, max: 10, hide: false, sugo: 10, two: true, start: '', voice: '', mmax: 5, mmode: 'f' };
 let ST = { ...DEF };
 try { ST = { ...DEF, ...JSON.parse(localStorage.getItem('kazu-settings') || '{}') }; } catch (e) {}
 const saveST = () => { try { localStorage.setItem('kazu-settings', JSON.stringify(ST)); } catch (e) {} };
@@ -260,6 +275,7 @@ const MENUS = [
   { id: 'count', st: 'だんかい 1', tt: 'かぞえよう', sub: 'ひとつずつ タッチして かぞえる' },
   { id: 'give', st: 'だんかい 2', tt: '◯こ いれてね', sub: 'いわれた かずだけ はこに いれる' },
   { id: 'five', st: 'だんかい 3', tt: '5の わく', sub: '5の まとまりを みて おぼえる' },
+  { id: 'miss', st: 'だんかい 3の つぎ', tt: '□は いくつ？', sub: '2と いくつで 5？（こたえ 5か 6まで）' },
   { id: 'ten', st: 'だんかい 4', tt: '10の わく', sub: '6〜10を「5と いくつ」で みる' },
   { id: 'match', st: 'だんかい 5', tt: 'かずと すうじ', sub: 'わくの えと すうじを あわせる' },
   { id: 'on', st: 'だんかい 6', tt: '5から かぞえよう', sub: '5…6、7と かぞえたす' },
@@ -268,9 +284,10 @@ const MENUS = [
 ];
 const NAME = Object.fromEntries(MENUS.map(m => [m.id, m.tt]));
 NAME['add-f'] = 'たしざん（わく あり）'; NAME['add-p'] = 'たしざん（すうじだけ）';
+NAME['miss-f'] = '□は いくつ？（わく あり）'; NAME['miss-p'] = '□は いくつ？（すうじだけ）';
 const icon = id => {
   const f = (n, c = 10, s = true) => frameHTML(n, { cells: c, cls: 'sm', split: s });
-  return { check: f(3, 5), count: f(4, 5), give: f(2, 5), five: f(5, 5), ten: f(7), match: f(8), on: f(9), add: f(10), sugo: '<div class="frame sm" style="grid-template-columns:repeat(5,var(--c))">' + [1, 2, 3, 4, 5].map(v => `<span class="cl" style="font-size:16px;font-weight:900">${v}</span>`).join('') + '</div>' }[id];
+  return { check: f(3, 5), count: f(4, 5), give: f(2, 5), five: f(5, 5), ten: f(7), match: f(8), on: f(9), add: f(10), miss: '<span style="font-size:30px;font-weight:900;letter-spacing:.04em">2＋<span style="display:inline-block;width:1.05em;border:3px solid currentColor;border-radius:8px;text-align:center;line-height:1.1">?</span>＝5</span>', sugo: '<div class="frame sm" style="grid-template-columns:repeat(5,var(--c))">' + [1, 2, 3, 4, 5].map(v => `<span class="cl" style="font-size:16px;font-weight:900">${v}</span>`).join('') + '</div>' }[id];
 };
 
 let view = 'home', S = null;
@@ -286,6 +303,7 @@ document.querySelector('header').addEventListener('click', e => {
 
 function stopSession() { if (S) { clearTimeout(S.ht); clearTimeout(S.hide); } }
 function goHome() {
+  main.dataset.m = '';
   if (S && S.answered > 0 && !S.saved) finishSession(true);
   stopSession(); S = null; view = 'home';
   try { speechSynthesis.cancel(); } catch (e) {}
@@ -299,6 +317,7 @@ acts.open = t => {
   if (id === 'check') return startCheck();
   if (id === 'sugo') return startSugo();
   if (id === 'add') return addStart();
+  if (id === 'miss') return missStart();
   startSession(id);
 };
 acts.home = () => goHome();
@@ -313,6 +332,7 @@ function startSession(id, mode) {
 }
 function nextQ() {
   stopSession();
+  main.dataset.m = S.id;
   if (S.i >= S.total) return finishSession();
   S.q = S.qs[S.i]; S.first = true; S.hinted = false; S.done = false; S.miss = 0;
   main.innerHTML = `<div class="top"><div class="prog">${Array.from({ length: S.total }, (_, k) => `<i class="${k < S.i ? 'd' : k === S.i ? 'c' : ''}"></i>`).join('')}</div>
@@ -343,7 +363,7 @@ function again(text, speech) {
 acts.next = () => { S.i++; nextQ(); };
 function finishSession(partial) {
   if (!S || S.saved) return; S.saved = true; stopSession();
-  const rec = { t: Date.now(), menu: S.mode ? S.id + '-' + S.mode : S.id, n: S.answered, ok: S.ok, okHint: S.okHint, max: S.id === 'count' || S.id === 'give' ? ST.max : null };
+  const rec = { t: Date.now(), menu: S.mode ? S.id + '-' + S.mode : S.id, n: S.answered, ok: S.ok, okHint: S.okHint, max: S.id === 'count' || S.id === 'give' ? ST.max : S.id === 'miss' ? ST.mmax : null };
   if (S.id === 'sugo') rec.len = S.N;
   if (S.answered > 0) saveRec(rec);
   if (partial) return;
@@ -371,6 +391,7 @@ const GEN = {
   ten: t => seq(t, i => ({ n: rnd(6, 10), mode: i % 3 === 2 ? 'make' : 'read' }), () => ({ n: 5, mode: 'read' })),
   match: t => seq(t, i => ({ n: rnd(1, 10), mode: i % 2 ? 'num' : 'pic' }), () => ({ n: 5, mode: 'pic' })),
   on: t => seq(t, () => rnd(1, 5), () => 1),
+  miss: t => seq(t, i => { const pool = ST.mmax === 6 ? [4, 5, 5, 6, 6, 6] : [3, 4, 5, 5, 5]; const T = i < 2 ? rnd(3, 4) : pool[rnd(0, pool.length - 1)]; const a = rnd(1, T - 1); return { a, T }; }, () => ({ a: ST.mmax - 1, T: ST.mmax })),
   add: (t, mode) => seq(t, i => { if (i < 4 || Math.random() < .4) { const b = rnd(1, 5); return { a: 5, b }; } const s = rnd(6, 10), a = rnd(1, s - 1); return { a, b: s - a }; }, () => ({ a: 5, b: 1 })),
 };
 
@@ -413,9 +434,12 @@ acts.pick = t => {
   if (v === ans) PICKOK[S.id](S.q, v); else again();
 };
 const PICKANS = {
+  miss: q => q.T - q.a,
   count: n => n, five: q => q.n, ten: q => q.n, match: q => q.n, on: k => 5 + k, add: q => q.a + q.b,
 };
 const PICKOK = {
+  miss: q => { const b = q.T - q.a; missShow(true); const bx = $('#mbx'); if (bx) { bx.textContent = b; bx.classList.add('fil'); }
+    good(`<span class="sen"><b>${q.a}</b>と <u>${b}</u>で ${q.T}</span>`, `${NW[q.a]}と ${NW[b]}で ${NW[q.T]}`); },
   count: n => good(`ぜんぶで <b>${n}</b>こ`, `ぜんぶで ${KO[n]}`),
   five: q => good(`<b>${q.n}</b>`, `${NW[q.n]}。よく みて わかったね`),
   ten: q => good(q.n === 5 ? `<span class="sen"><b>5</b></span>` : `<span class="sen"><b>5</b>と <u>${q.n - 5}</u>で ${q.n}</span>`, q.n === 5 ? 'ご' : `ごと ${NW[q.n - 5]}で ${NW[q.n]}`),
@@ -552,6 +576,50 @@ HINT.on = k => {
   else hintPick(5 + k);
 };
 
+/* ---------------- だんかい 3の つぎ □は いくつ？ ---------------- */
+function missStart() {
+  view = 'session';
+  const seg = (key, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-act="mset" data-k="${key}" data-v="${v}" aria-pressed="${String(ST[key]) === String(v)}">${l}</button>`).join('')}</div>`;
+  main.innerHTML = `<div class="stage" style="margin-top:16px"><h2>□は いくつ？</h2>
+    <div class="eq" style="font-size:64px">2＋<span class="bx">?</span>＝5</div>
+    <p class="lead" style="text-align:center;margin:0">□に はいる かずを こたえます。はじめは「5まで」「わく あり」で。</p>
+    <div class="panel set" style="width:100%;max-width:560px;margin:0">
+      <label>こたえの かず ${seg('mmax', [[5, '5まで'], [6, '6まで']])}</label>
+      <label>みかた ${seg('mmode', [['f', 'わく あり'], ['p', 'すうじだけ']])}</label></div>
+    <button class="go" data-act="mgo">はじめる</button></div>`;
+}
+acts.mset = t => { const k = t.dataset.k, v = t.dataset.v; ST[k] = k === 'mmax' ? +v : v; saveST(); missStart(); };
+acts.mgo = () => startSession('miss', ST.mmode);
+function missRow(q, full) {
+  const b = q.T - q.a;
+  let h = `<div class="mrow" id="mrow" style="--n:${q.T}">`;
+  for (let i = 0; i < q.T; i++) {
+    if (i < q.a) h += `<span class="cl">${dot('')}</span>`;
+    else h += `<button class="cl em ${full ? 'f' : ''}" data-act="mcell" data-i="${i}">${full ? dot('t', i - q.a + 1) : ''}</button>`;
+  }
+  return h + '</div>';
+}
+function missShow(full) { const w = $('#mwrap'); if (w) { w.innerHTML = missRow(S.q, full); S.mfill = full ? S.q.T - S.q.a : 0; } }
+R.miss = q => {
+  S.mfill = 0; S.mh = 0;
+  setQ(`<span class="eq">${q.a}＋<span class="bx" id="mbx">?</span>＝${q.T}</span>`, `${NW[q.a]}と、いくつで、${NW[q.T]}？`);
+  $('#stage').innerHTML = `<div id="mwrap">${S.mode === 'f' ? missRow(q, false) : ''}</div>${choiceBtns([1, 2, 3, 4, 5])}`;
+};
+acts.mcell = t => {
+  if (S.done) return;
+  const q = S.q, i = +t.dataset.i, row = $('#mrow');
+  if (i < q.a + S.mfill) S.mfill = i - q.a; else S.mfill = Math.min(S.mfill + 1, q.T - q.a);
+  [...row.children].forEach((c, k) => { if (k >= q.a) { const on = k < q.a + S.mfill; c.classList.toggle('f', on); c.innerHTML = on ? dot('t', k - q.a + 1) : ''; } });
+  if (S.mfill) say(NW[S.mfill]);
+  arm();
+};
+HINT.miss = q => {
+  S.mh++;
+  if (S.mode === 'p' && !$('#mrow')) { missShow(false); say('わくで かんがえて みよう。あいている ところは いくつ？'); return; }
+  if (S.mh === 1 && S.mfill < q.T - q.a) { [...$('#mrow').children].forEach((c, k) => c.classList.toggle('tg', k >= q.a)); say('あいている ところは いくつ？'); return; }
+  hintPick(q.T - q.a);
+};
+
 /* ---------------- だんかい 7 たしざん ---------------- */
 function addStart() {
   view = 'session';
@@ -675,6 +743,7 @@ const GUIDE = [
   ['1', 'かぞえよう', '10まで、3かい つづけて せいかく'],
   ['2', '◯こ いれてね', '1〜10で 9わり いじょう'],
   ['3', '5の わく', '5の わくを かぞえずに こたえられる'],
+  ['3の つぎ', '□は いくつ？', '「5まで・わく あり」で 8わり → 「6まで」→「すうじだけ」'],
   ['4', '10の わく', '6〜10を かぞえずに こたえられる'],
   ['5', 'かずと すうじ', '1〜10で 9わり いじょう'],
   ['6', '5から かぞえよう', 'こたえ 6〜10で 8わり いじょう'],
@@ -690,6 +759,7 @@ function recText(recs, sep) {
   return [head, ...rows].map(a => a.map(q).join(sep)).join('\n');
 }
 async function renderParent() {
+  main.dataset.m = '';
   stopSession();
   if (S && S.answered > 0 && !S.saved) finishSession(true);
   S = null; view = 'parent';
